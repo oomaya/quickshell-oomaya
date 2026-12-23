@@ -1586,15 +1586,15 @@ keybinds() {
 	fi
 	awk '
 		function value(line, key, pattern, result) {
-			pattern = key "=\"[^\"]*\""
+			pattern = key "[[:space:]]*=[[:space:]]*\"[^\"]*\""
 			if (match(line, pattern)) {
-				result = substr(line, RSTART + length(key) + 2, RLENGTH - length(key) - 3)
+				seg = substr(line, RSTART, RLENGTH); q1 = index(seg, "\""); result = substr(seg, q1 + 1, length(seg) - q1 - 1)
 				return result
 			}
 			return ""
 		}
 
-		/^[[:space:]]*\{/ && /desc=/ {
+		/^[[:space:]]*\{/ && /desc[[:space:]]*=/ {
 			mod = value($0, "mod")
 			key = value($0, "key")
 			desc = value($0, "desc")
@@ -1659,22 +1659,22 @@ keybinds_palette() {
 		function value(line, key, pattern, result) {
 			pattern = key "=\"(\\\\.|[^\"])*\""
 			if (match(line, pattern)) {
-				result = substr(line, RSTART + length(key) + 2, RLENGTH - length(key) - 3)
+				seg = substr(line, RSTART, RLENGTH); q1 = index(seg, "\""); result = substr(seg, q1 + 1, length(seg) - q1 - 1)
 				gsub(/\\"/, "\"", result)
 				return result
 			}
 			return ""
 		}
 		function num_or_str(line, key, pattern, result) {
-			pattern = key "=[-0-9.]+"
+			pattern = key "[[:space:]]*=[[:space:]]*[-0-9.]+"
 			if (match(line, pattern)) {
-				result = substr(line, RSTART + length(key) + 1, RLENGTH - length(key) - 1)
+				seg = substr(line, RSTART, RLENGTH); sub(/^[^=]*=[[:space:]]*/, "", seg); result = seg
 				return result
 			}
 			return ""
 		}
 		function exec_val(line, pattern, result) {
-			if (match(line, /exec=\[[^\]]*\]/)) {
+			if (match(line, /exec[[:space:]]*=[[:space:]]*\[[^\]]*\]/)) {
 				result = substr(line, RSTART + 5, RLENGTH - 5)
 				return result
 			}
@@ -1688,7 +1688,7 @@ keybinds_palette() {
 			if ($0 != "") current_cat = $0
 			next
 		}
-		/^[[:space:]]*\{/ && /desc=/ {
+		/^[[:space:]]*\{/ && /desc[[:space:]]*=/ {
 			mod = value($0, "mod")
 			key = value($0, "key")
 			desc = value($0, "desc")
